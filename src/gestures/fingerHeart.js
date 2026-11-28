@@ -62,10 +62,10 @@ export function isFingerHeart(screen, fingers, metrics) {
     separation(3,7) < .36;
   // 手离镜头较远、两指张开更宽的比心：指尖有明显距离，但两指都长、
   // 其余三指收拢；实测手腕稍微转动时就容易落到这一类。
-  const wideHeart = facing > .10 && index.pip > 1.95 && index.dip > 2.30 && index.reach > .85 &&
-    thumbBend > 2.35 && thumbReach > .72 &&
-    screenPinch > .30 && screenPinch < .85 && worldPinch < 1.05 &&
-    remaining.every(finger => !finger.extended && finger.reach < 1.18) &&
-    separation(3,6) < .30;
+  const wideHeart = facing > .08 && index.pip > 1.85 && index.dip > 2.20 && index.reach > .80 &&
+    thumbBend > 2.30 && thumbReach > .70 &&
+    screenPinch > .26 && screenPinch < .92 && worldPinch < 1.10 &&
+    remaining.every(finger => !finger.extended && finger.reach < 1.22) &&
+    separation(3,6) < .33;
   return Boolean(clearCross || tiltedCross || sideCross || touchingHeart || vHeart || wideHeart);
 }
