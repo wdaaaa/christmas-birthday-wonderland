@@ -293,7 +293,8 @@ async function loadSharedGift(){
       wish={name:gift.name||'',message:gift.message||''};
       ui.setWish(wish.name,wish.message);
     }
-    if(Array.isArray(gift.photos)&&gift.photos.length) photos.setRemote(gift.photos);
+    // 即使是空分享也要进入“好友分享”模式，不能露出收件人本机的自带照片。
+    photos.setRemote(Array.isArray(gift.photos)?gift.photos:[],gift.theme);
     if(gift.palette) paletteChoice.birthday=gift.palette;
     if(themes.some(item=>item.id===gift.theme)) enter(gift.theme);
     // 好友打开时直接聚合出主题，不用再手动点一次。

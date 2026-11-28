@@ -81,6 +81,8 @@ export class PhotoManager {
     this.remote=[];
     // 删除过的自带照片记在本地，刷新后仍然保持删除状态。
     this.hidden=new Set(readHidden());
+    // 好友分享链接只展示分享里的照片，不再混入本机的自带照片。
+    this.giftTheme=null;
     this.current=null;
     this.disposed=false;
     this.ready=this.restore();
@@ -104,6 +106,7 @@ export class PhotoManager {
   }
 
   list(theme){
+    if(this.giftTheme&&this.giftTheme===theme) return [...this.remote];
     return [
       ...defaults.filter(photo=>photo.theme===theme&&!this.hidden.has(photo.id)),
       ...this.uploads,
@@ -116,10 +119,11 @@ export class PhotoManager {
   }
 
   // 好友分享的照片只放在内存里，不写入本地相册。
-  setRemote(photos){
+  setRemote(photos,theme){
     this.remote=(photos||[]).map((photo,index)=>({
       id:'gift-'+index,name:photo.name||'照片',url:photo.data,remote:true,
     }));
+    this.giftTheme=theme??null;
   }
 
   select(id,theme){
