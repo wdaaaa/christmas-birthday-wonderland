@@ -62,8 +62,9 @@ export class GestureManager {
       const simd=await FilesetResolver.isSimdSupported();
       if(session!==this.generation) return;
       const wasm={wasmLoaderPath:absolute(simd?simdLoader:basicLoader),wasmBinaryPath:absolute(simd?simdBinary:basicBinary)};
+      // 暗光下画面会先由 Worker 提亮，这里再放宽一点置信度，避免手在画面里却检测不到。
       const options={baseOptions:{modelAssetPath:asset('models/hand_landmarker.task'),delegate:'CPU'},
-        runningMode:'VIDEO',numHands:1,minHandDetectionConfidence:.57,minHandPresenceConfidence:.55,minTrackingConfidence:.53};
+        runningMode:'VIDEO',numHands:1,minHandDetectionConfidence:.50,minHandPresenceConfidence:.50,minTrackingConfidence:.46};
       if(typeof OffscreenCanvas==='function'&&typeof createImageBitmap==='function'){
         try { await this.startWorker(session,wasm,options); }
         catch {

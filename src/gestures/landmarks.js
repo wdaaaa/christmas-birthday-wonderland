@@ -48,9 +48,9 @@ export function analyzeHand(result, aspect=4/3){
   // 离食指根部更远、位置也更靠上；握拳时拇指贴在指根附近。
   const thumbAbove=(p[4].y-p[5].y)/palm;
   const fistPinch=isFist&&thumbReach>.58&&thumbAbove>.10&&fingers[0].reach<.55;
-  // 食指伸直的“指尖对指尖”捏合：3D 深度在这种小画面上误差大，
-  // 以画面里两个指尖几乎贴住为准（OK 式），再用伸直/弯曲排除握拳。
-  const tipsTogether=!isFist&&fingers[0].extended&&screenPinch<.32&&worldPinch<.72;
+  // 指尖对指尖的捏合：3D 深度在小画面和暗光下误差大，以画面距离为准。
+  // 不再要求食指完全伸直（轻轻弯曲也算），用握拳与比心的拇指位置排除误判。
+  const tipsTogether=!isFist&&thumbAbove>-.40&&screenPinch<.34&&worldPinch<.80;
   const indexPinchContact=!heart&&(
     tipsTogether||(((!isFist&&bending)||fistPinch)&&worldPinch<.66&&screenPinch<.60)
   );
@@ -62,7 +62,8 @@ export function analyzeHand(result, aspect=4/3){
     indexPinchContact,
     indexPinchReleased,
     fist:isFist,
-    open:fingers.every(finger=>finger.extended)&&thumbOpen&&screenPinch>.39,
+    // 允许一根手指没完全伸直，暗光下不至于因为一点抖动就识别不到张掌。
+    open:fingers.filter(finger=>finger.extended).length>=3&&thumbOpen&&screenPinch>.33,
     heart,
     x:1-(raw[0].x+raw[5].x+raw[9].x+raw[17].x)*.25,
     span,facing,

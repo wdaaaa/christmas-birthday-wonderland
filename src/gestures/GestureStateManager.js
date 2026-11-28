@@ -33,8 +33,9 @@ export class GestureStateManager {
   update(hand, now) {
     const sinceLast=now-this.lastSeen;
     if(!hand){
-      if(sinceLast>Math.max(245,Math.min(320,this.sampleSpacing*1.7))) this.resetPinch();
-      if(sinceLast>Math.max(230,this.sampleSpacing*1.4)){
+      // 暗光下偶尔丢一两帧很常见，放宽保留时间，避免手势状态反复被清空。
+      if(sinceLast>Math.max(380,Math.min(520,this.sampleSpacing*1.9))) this.resetPinch();
+      if(sinceLast>Math.max(380,this.sampleSpacing*1.7)){
         this.stable=this.candidate='neutral';
         this.emittedPose='neutral';
         this.heartConsumed=false;
@@ -44,7 +45,7 @@ export class GestureStateManager {
       }
       return;
     }
-    if(sinceLast>320&&this.pinchStarted!==null) this.resetPinch();
+    if(sinceLast>460&&this.pinchStarted!==null) this.resetPinch();
     if(sinceLast<900) this.sampleSpacing+=.42*(sinceLast-this.sampleSpacing);
     this.lastSeen=now;
     const heartWindow=Math.max(330, Math.min(1100,this.sampleSpacing*2.8));
