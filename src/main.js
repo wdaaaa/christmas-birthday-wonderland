@@ -63,6 +63,8 @@ const gestureState=new GestureStateManager({
     if(zoom!==undefined) manager.scale(zoom);
   },
   label:label=>ui.setGesture(label),
+  // 爱心展示期间关闭比心识别，让捏合手势可以直接出照片。
+  canHeart:()=>!heart?.active,
   canPhoto:()=>Boolean(manager?.theme)&&isPhotoState(ui.experience.dataset.state),
   photo:()=>{
     if(canTriggerPhoto()) nextPhoto();

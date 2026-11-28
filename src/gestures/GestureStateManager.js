@@ -49,8 +49,12 @@ export class GestureStateManager {
     if(sinceLast<900) this.sampleSpacing+=.42*(sinceLast-this.sampleSpacing);
     this.lastSeen=now;
     const heartWindow=Math.max(330, Math.min(1100,this.sampleSpacing*2.8));
+    // 爱心已经展示时不再识别比心，否则用户想捏合出照片会被“正在识别比心”挡住。
+    const allowHeart=this.events.canHeart?.()!==false;
+    if(!allowHeart) this.heartSamples=[];
     this.heartSamples=this.heartSamples.filter(time=>now-time<=heartWindow);
-    if(hand.heart) this.heartSamples.push(now);
+    const heartNow=allowHeart&&hand.heart;
+    if(heartNow) this.heartSamples.push(now);
     const lastHeartSample=this.heartSamples.at(-1)??-Infinity;
     // 比心是动态姿势，手稍微动一下检测就会闪断；保留更长的“仍在比心”窗口，
     // 避免手指一抖就掉回“手部已追踪”。
@@ -62,7 +66,7 @@ export class GestureStateManager {
       this.candidateAt=now;
     }
     const ready=pose==='heart'
-      ? hand.heart&&this.heartSamples.length>=(this.sampleSpacing>190?2:3)&&now-this.heartSamples[0]>=105
+      ? heartNow&&this.heartSamples.length>=(this.sampleSpacing>190?2:3)&&now-this.heartSamples[0]>=105
       : now-this.candidateAt>=thresholds.stable;
     if(pose!==this.stable&&ready){
       this.stable=pose;

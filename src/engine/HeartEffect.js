@@ -73,7 +73,7 @@ export class HeartEffect {
       .to(this.accent, {
         value: 0, duration: 1.42, ease: 'power2.inOut',
         onStart: () => this.onState(restoreState, true),
-      }, 5.6);
+      }, 7.6);
     return true;
   }
 

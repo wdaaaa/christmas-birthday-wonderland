@@ -57,6 +57,20 @@ test('a straight-index fingertip touch from user photos counts as contact, a vis
   assert(!hand('pinchGap').indexPinchContact);
 });
 
+test('heart detection is disabled while the heart scene is active so pinch can trigger photos',()=>{
+  const {states,discrete}=run();
+  states.events.canHeart=()=>false;
+  for(const at of [0,120,300,480]) states.update(hand('heart'),at);
+  assert(!discrete().includes('heart'));
+  const contact={...hand('pinchFlat'),fist:false,indexPinch:.20,indexPinchContact:true,indexPinchReleased:false};
+  const open={...contact,indexPinchContact:false,indexPinchReleased:true};
+  states.update(contact,600);
+  states.update(contact,700);
+  states.update(open,800);
+  states.update(open,900);
+  assert(discrete().includes('photo'));
+});
+
 test('an open palm during a heart is emitted so the scene can explode',()=>{
   const {states,discrete}=run();
   for(const at of [0,120,300,480]) states.update(hand('heart'),at);
