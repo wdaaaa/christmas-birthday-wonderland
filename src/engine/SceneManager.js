@@ -90,13 +90,13 @@ export class SceneManager {
     this.lights.fill.intensity = warm ? .62 : .72;
     this.lights.key.intensity = warm ? 1.46 : 2.05;
     this.lights.rim.intensity = warm ? .83 : 1.38;
-    this.bloom.threshold = warm ? .98 : .75;
-    this.bloom.strength = warm ? .34 : (preview ? .45 : .58);
+    this.bloom.threshold = warm ? .98 : .80;
+    this.bloom.strength = warm ? .34 : (preview ? .40 : .48);
     this.bloom.radius = warm ? .28 : .4;
     const count = preview ? 6400 : (innerWidth < 700 ? 13500 : 24000);
     this.engine = new ParticleEngine(theme.sample, count, preview ? STATES.ASSEMBLE : STATES.IDLE, warm);
     // 圣诞场景的爱心叠了更强的星光，整体略微压暗；生日蛋糕保持原亮度。
-    if (!warm) this.engine.setHeartGain(.84);
+    if (!warm) this.engine.setHeartGain(.70);
     this.subject.add(this.engine.object);
     this.decor = theme.decorate?.();
     if (this.decor) this.subject.add(this.decor.object);

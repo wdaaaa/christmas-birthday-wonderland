@@ -52,7 +52,9 @@ export class GestureStateManager {
     this.heartSamples=this.heartSamples.filter(time=>now-time<=heartWindow);
     if(hand.heart) this.heartSamples.push(now);
     const lastHeartSample=this.heartSamples.at(-1)??-Infinity;
-    const nearHeart=now-lastHeartSample<=Math.max(150,this.sampleSpacing*1.7);
+    // 比心是动态姿势，手稍微动一下检测就会闪断；保留更长的“仍在比心”窗口，
+    // 避免手指一抖就掉回“手部已追踪”。
+    const nearHeart=now-lastHeartSample<=Math.min(1400,Math.max(620,this.sampleSpacing*4.2));
     const heldOrReleasing=this.pinchStarted!==null;
     const pose=nearHeart?'heart':heldOrReleasing?'neutral':hand.fist?'fist':hand.open?'open':'neutral';
     if(pose!==this.candidate){

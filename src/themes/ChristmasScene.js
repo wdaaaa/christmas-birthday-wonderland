@@ -4,7 +4,7 @@ import { TAU, seeded, sphere } from '../engine/random.js';
 import { ornaments, makeLathe } from './ornaments.js';
 import { skyEffects } from './SkyEffects.js';
 
-const needles=['#156151','#25866c','#389f78','#408f83','#679762','#75c391','#29796d','#a2cfaa','#2f9c74','#4fbd8f','#86e0b0'];
+const needles=['#0e5a3a','#146b46','#1b7a4f','#228a57','#2c9a60','#37ab6b','#46bb78','#176b4c','#24905f','#5ccc8b','#7ddda3'];
 const lights=['#ffe0a4','#d08b42','#efb969','#fff2d1','#a7e1db'];
 const branches=[[-1.72,1.98],[-1.12,1.64],[-.54,1.34],[.02,1.10],[.58,.79],[1.06,.56],[1.48,.38]];
 const choose=(values,rng)=>values[Math.floor(rng()*values.length)];

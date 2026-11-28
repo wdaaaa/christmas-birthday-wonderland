@@ -37,25 +37,23 @@ export function analyzeHand(result, aspect=4/3){
   const facing=Math.abs(cross(unit(minus(screen[5],screen[17])),unit(minus(screen[9],screen[0]))).z);
   const pinch=Math.max(worldPinch*.70+screenPinch*.30,screenPinch*.78);
   const isFist=fingers.every(finger=>finger.curled)&&thumbReach<.78;
-  const heart=isFingerHeart(screen,fingers,{facing,pinch,screenPinch,thumbBend,palmSpan:projectedSpan});
+  const heart=isFingerHeart(screen,fingers,{facing,pinch,screenPinch,worldPinch,thumbBend,thumbReach,palmSpan:projectedSpan});
   // 拇指与食指捏合：世界坐标与画面里的指尖距离同时收紧才算进入。
   // 世界坐标不受手掌朝向影响，画面距离避免深度估计误差造成假贴合。
   const indexPinch=Math.max(worldPinch,screenPinch);
   // 指尖不完全接触（照片里能看到一点缝隙）也要能触发；
   // 用食指/拇指弯曲排除伸直的比心与张开手掌。
   const bending=indexBends(fingers[0])||thumbBend<2.48;
-  // 其余手指收拢的捏合常被识别成握拳：真正的捏合里拇指会伸到食指指尖，
-  // 离食指根部更远、位置也更靠上；握拳时拇指贴在指根附近。
-  const thumbAbove=(p[4].y-p[5].y)/palm;
-  const fistPinch=isFist&&thumbReach>.58&&thumbAbove>.10&&fingers[0].reach<.55;
   // 指尖对指尖的捏合：3D 深度在小画面和暗光下误差大，以画面距离为准。
   // 不再要求食指完全伸直（轻轻弯曲也算），用握拳与比心的拇指位置排除误判。
+  const thumbAbove=(p[4].y-p[5].y)/palm;
   const tipsTogether=!isFist&&thumbAbove>-.40&&screenPinch<.34&&worldPinch<.80;
+  // 握拳不再参与捏合判定：之前把“拳头+拇指向下贴住食指”误判成捏合，会莫名出照片。
   const indexPinchContact=!heart&&(
-    tipsTogether||(((!isFist&&bending)||fistPinch)&&worldPinch<.66&&screenPinch<.60)
+    tipsTogether||(!isFist&&bending&&worldPinch<.58&&screenPinch<.42)
   );
   // 明显分开、或从捏合变成真正的握拳才算松开，中间区间保持原状态。
-  const indexPinchReleased=(isFist&&!fistPinch)||worldPinch>.85||screenPinch>.75;
+  const indexPinchReleased=isFist||worldPinch>.85||screenPinch>.75;
   return {
     pinch,
     indexPinch,

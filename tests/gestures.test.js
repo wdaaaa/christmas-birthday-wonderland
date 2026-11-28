@@ -40,12 +40,12 @@ test('MediaPipe samples classify a crossed finger heart apart from two fingertip
   assert(analyzeHand(mirrored.result,mirrored.aspect).heart);
 });
 
-test('a real curled-finger thumb-index pinch is treated as contact even when detected as a fist',()=>{
+test('a closed fist is never treated as a thumb-index pinch',()=>{
   const pinch=hand('pinchCurled');
   assert(pinch.fist);
   assert(!pinch.heart);
-  assert(pinch.indexPinchContact);
-  assert(!pinch.indexPinchReleased);
+  assert(!pinch.indexPinchContact);
+  assert(pinch.indexPinchReleased);
 });
 
 test('a straight-index fingertip touch from user photos counts as contact, a visible gap does not',()=>{
@@ -61,7 +61,7 @@ test('an open palm during a heart is emitted so the scene can explode',()=>{
   const {states,discrete}=run();
   for(const at of [0,120,300,480]) states.update(hand('heart'),at);
   assert.deepEqual(discrete(),['heart']);
-  for(const at of [700,860,1020,1180]) states.update(hand('palm'),at);
+  for(const at of [700,900,1100,1300,1500,1700]) states.update(hand('palm'),at);
   assert.deepEqual(discrete(),['heart','open']);
 });
 
@@ -69,7 +69,7 @@ test('a fist after a heart emits a fist pose so the scene can collapse',()=>{
   const {states,discrete}=run();
   for(const at of [0,120,300,480]) states.update(hand('heart'),at);
   assert.deepEqual(discrete(),['heart']);
-  for(const at of [700,860,1020,1180]) states.update(hand('fist'),at);
+  for(const at of [700,900,1100,1300,1500,1700]) states.update(hand('fist'),at);
   assert.deepEqual(discrete(),['heart','fist']);
 });
 

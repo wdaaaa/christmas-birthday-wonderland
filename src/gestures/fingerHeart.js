@@ -12,11 +12,11 @@ function crossing(thumbBase, thumbTip, indexBase, indexTip) {
 
 export function isFingerHeart(screen, fingers, metrics) {
   const [index, ...remaining] = fingers;
-  const { facing, pinch, screenPinch, thumbBend, palmSpan } = metrics;
+  const { facing, pinch, screenPinch, worldPinch, thumbBend, thumbReach, palmSpan } = metrics;
   if (index.pip < 1.78 || index.dip < 2.22 || index.reach < .55 || thumbBend < 2.38) return false;
   // A finger heart has a long index and thumb. The other fingers stay short
   // or bend at their middle joints, even when a knuckle is partly occluded.
-  if (remaining.some(finger => finger.extended || finger.pip > 2.34 || finger.reach > .96)) return false;
+  if (remaining.some(finger => finger.extended || finger.pip > 2.34 || finger.reach > 1.18)) return false;
 
   const cross = crossing(screen[2], screen[4], screen[6], screen[8]);
   const span = Math.max(.01, palmSpan);
@@ -47,5 +47,25 @@ export function isFingerHeart(screen, fingers, metrics) {
     thumbBend > 2.20 && index.pip > 2.05 && index.dip > 2.05 && index.reach > .58 &&
     remaining.every(finger => !finger.extended && finger.pip < 2.5 && finger.reach < 1.05) &&
     separation(3,7) < .30 && separation(3,6) < .42;
-  return Boolean(clearCross || tiltedCross || sideCross || touchingHeart);
+  // 拇指与食指分开一个窄 V、指尖不接触的比心（最省力、最常用的比法）。
+  // 用“两指都长、其余三指收拢、指尖距离适中”与握拳、张开手掌和手枪手势区分。
+  const thumbX = screen[4].x - screen[2].x, thumbY = screen[4].y - screen[2].y;
+  const indexX = screen[8].x - screen[5].x, indexY = screen[8].y - screen[5].y;
+  const vAngle = Math.acos(Math.max(-1, Math.min(1,
+    (thumbX * indexX + thumbY * indexY) /
+    Math.max(.0001, Math.hypot(thumbX, thumbY) * Math.hypot(indexX, indexY)),
+  )));
+  const vHeart = facing > .14 && index.pip > 2.5 && index.dip > 2.28 && index.reach > .72 &&
+    thumbBend > 2.42 && thumbReach > .66 &&
+    screenPinch > .22 && screenPinch < .95 && vAngle < 1.45 &&
+    remaining.every(finger => !finger.extended && finger.reach < .98) &&
+    separation(3,7) < .36;
+  // 手离镜头较远、两指张开更宽的比心：指尖有明显距离，但两指都长、
+  // 其余三指收拢；实测手腕稍微转动时就容易落到这一类。
+  const wideHeart = facing > .10 && index.pip > 1.95 && index.dip > 2.30 && index.reach > .85 &&
+    thumbBend > 2.35 && thumbReach > .72 &&
+    screenPinch > .30 && screenPinch < .85 && worldPinch < 1.05 &&
+    remaining.every(finger => !finger.extended && finger.reach < 1.18) &&
+    separation(3,6) < .30;
+  return Boolean(clearCross || tiltedCross || sideCross || touchingHeart || vHeart || wideHeart);
 }
